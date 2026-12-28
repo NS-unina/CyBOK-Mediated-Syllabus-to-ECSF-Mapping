@@ -8,8 +8,8 @@
   },
   "evaluation": {
     "top_k": 3,
-    "bootstrap_samples": 5000,
-    "bootstrap_seed": 42
+    "bootstrap_samples": 100000,
+    "bootstrap_seed": 20260921
   },
   "sensitivity": {
     "alpha": [
