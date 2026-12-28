@@ -1,8 +1,6 @@
 # Reproducibility Package: CyBOK-Mediated Syllabus-to-ECSF Mapping
 
-This repository is a cleaned, provenance-oriented release candidate for the Network Security case study. It separates **human-guided mapping/calibration artifacts** from **automated computation**, so an independent researcher can inspect every input used by the reported calculations.
-
-> **Before public release:** read `docs/REPRODUCIBILITY_AUDIT.md`. One profile-definition inconsistency inherited from the current manuscript/repository must still be reconciled.
+This repository contains the reproducibility package for the Network Security case study presented in the paper. It separates human-guided mapping and calibration artifacts from automated computation, allowing independent inspection and reproduction of the reported computational results.
 
 ## Repository structure
 
@@ -69,6 +67,34 @@ python src/sensitivity_analysis.py
 `compute_ns_coverage.py` no longer reads a manually hard-coded `K_NS`. It reconstructs the Network Security ECSF knowledge weights from `cybok_nodes.csv` + `cybok_to_ecsf.csv`, applies the nominal `m=1, alpha=1` scoring, uses MAX aggregation, and then computes role coverage.
 
 Generated files are written to `results/generated/`.
+
+### Paired bootstrap comparison
+
+To reproduce the paired bootstrap confidence intervals for 
+individual Kendall's tau-b coefficients and their differences, 
+run the following command after generating the coverage scores:
+
+```bash
+python src/paired_bootstrap.py --ground-truth results/generated/ns_survey_coverage_result_expert.json --cybok results/generated/ns_coverage_result.json --cscam results/reference/baselines/CSCAM.json --dycscom results/reference/baselines/DYCSCOM.json --output results/generated/paired_bootstrap_results.json
+```
+
+The analysis uses:
+
+- 100,000 paired bootstrap replicates;
+- 12 ECSF profiles sampled with replacement;
+- identical resampling indices across all methods;
+- random seed: `20260921`;
+- 95% percentile confidence intervals.
+
+Expected results:
+
+| Comparison | Delta tau-b | 95% CI |
+|---|---:|---|
+| CyBOK - CSCAM | 0.755 | [0.386, 1.245] |
+| CyBOK - DyCSCOM | 0.724 | [0.172, 1.273] |
+
+The paired bootstrap script also produces the individual 
+confidence intervals reported in the revised manuscript.
 
 ## 5. Parameter sensitivity
 
