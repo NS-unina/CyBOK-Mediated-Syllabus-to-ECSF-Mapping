@@ -29,6 +29,8 @@ def main():
         "Our Approach (CyBOK)": load_scores(G / "ns_coverage_result.json"),
         "CSCAM (Baseline 1)": load_scores(R / "CSCAM.json"),
         "DyCSCOM (Baseline 2)": load_scores(R / "DYCSCOM.json"),
+        "Direct Expert Mapping": load_scores(
+            G / "ns_direct_expert_coverage_result.json"),
     }
     reference_name = "Ground Truth (Expert)"
     method_names = list(methods)[1:]

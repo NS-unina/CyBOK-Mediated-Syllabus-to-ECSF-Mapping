@@ -3,7 +3,7 @@
 
 Network Security case study (12 ECSF profiles). Inputs are the finalized
 JSON mappings {profile_name: coverage_score} for the expert-calibrated
-reference and all three methods. Supply the corrected, manuscript-aligned
+reference and the evaluated methods. Supply the corrected, manuscript-aligned
 coverage data; this script does not modify or calibrate any input.
 
 Default: 100,000 paired replicates, NumPy default_rng seed 20260921,
@@ -47,7 +47,7 @@ def load_scores(path: Path) -> dict[str, float]:
 
 def paired_bootstrap(values: np.ndarray, n_boot: int, seed: int,
                      batch_size: int = 10000) -> tuple[np.ndarray, int]:
-    """Rows: reference, CyBOK, CSCAM, DyCSCOM. Columns: matched profiles.
+    """Rows: reference, CyBOK, and comparator methods. Columns: matched profiles.
 
     Compute exactly the standard tau-b statistic on each shared resample.
     For efficiency, a pair of different profile indices contributes w_i*w_j,
@@ -84,7 +84,7 @@ def paired_bootstrap(values: np.ndarray, n_boot: int, seed: int,
 
     distribution = np.concatenate(retained, axis=0)
     if not len(distribution):
-        raise ValueError("No bootstrap replicate yielded all three defined tau-b values")
+        raise ValueError("No bootstrap replicate yielded defined tau-b values for all methods")
     return distribution, undefined
 
 
@@ -101,6 +101,8 @@ def main() -> None:
                         default=Path("ns_coverage_result_corrected.json"))
     parser.add_argument("--cscam", type=Path, default=Path("CSCAM.json"))
     parser.add_argument("--dycscom", type=Path, default=Path("DYCSCOM.json"))
+    parser.add_argument("--direct-expert", type=Path,
+                        help="Optional Direct Expert Mapping profile scores (JSON)")
     parser.add_argument("--replicates", type=int, default=100_000)
     parser.add_argument("--seed", type=int, default=20260921)
     parser.add_argument("--output", type=Path,
@@ -111,6 +113,9 @@ def main() -> None:
 
     names = ("CyBOK", "CSCAM", "DyCSCOM")
     paths = (args.ground_truth, args.cybok, args.cscam, args.dycscom)
+    if args.direct_expert is not None:
+        names += ("Direct Expert Mapping",)
+        paths += (args.direct_expert,)
     data = [load_scores(path) for path in paths]
     profiles = sorted(data[0])
     if len(profiles) != 12:
@@ -153,7 +158,7 @@ def main() -> None:
         print(f"  {name:8s} {observed[k]:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]")
 
     print("\nPaired differences (CyBOK minus comparator):")
-    for k in (1, 2):
+    for k in range(1, len(names)):
         delta = float(observed[0] - observed[k])
         ci = confidence_interval(distribution[:, 0] - distribution[:, k])
         comparison = f"CyBOK - {names[k]}"

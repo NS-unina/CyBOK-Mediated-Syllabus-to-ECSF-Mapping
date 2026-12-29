@@ -57,6 +57,20 @@ outputs = {
     "ns_survey_coverage_result_expert.json": coverage(expert, profiles),
 }
 
+direct_expert_knowledge = {
+    "Advanced and persistent cyber threats (APT)",
+    "Computer networks security",
+    "Computer systems vulnerabilities",
+    "Cybersecurity recommendations and best practices",
+    "Monitoring, testing and evaluating cybersecurity controls' effectiveness",
+    "Penetration testing tools",
+}
+
+outputs["ns_direct_expert_coverage_result.json"] = coverage(
+    {k: 1.0 for k in direct_expert_knowledge},
+    profiles
+)
+
 for name, obj in outputs.items():
     (RES / name).write_text(
         json.dumps(obj, indent=4, ensure_ascii=False),
