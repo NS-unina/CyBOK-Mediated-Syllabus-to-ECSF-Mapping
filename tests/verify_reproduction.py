@@ -42,6 +42,7 @@ def main():
         "Our Approach (CyBOK)": (1.0, 0.831, 0.569, 1.000, 13.16),
         "CSCAM (Baseline 1)": (0.0, 0.076, -0.384, 0.472, 12.47),
         "DyCSCOM (Baseline 2)": (0.667, 0.107, -0.383, 0.607, 30.72),
+        "Direct Expert Mapping": (0.667, 0.678, 0.375, 0.946, 25.69),
     }
     for method, (p3, tau, lo, hi, mae) in expected.items():
         row = metrics.loc[method]
@@ -59,6 +60,7 @@ def main():
     for comparator, expected_values in {
         "CSCAM (Baseline 1)": (0.755, 0.386, 1.245),
         "DyCSCOM (Baseline 2)": (0.724, 0.172, 1.273),
+        "Direct Expert Mapping": (0.153, -0.060, 0.418),
     }.items():
         row = differences.loc[comparator]
         np.testing.assert_allclose(
@@ -66,7 +68,8 @@ def main():
              round(row["ci95_high"], 3)],
             expected_values, rtol=0, atol=1e-12,
         )
-        assert row["ci95_low"] > 0
+        excludes_zero = bool(row["ci95_low"] > 0 or row["ci95_high"] < 0)
+        assert excludes_zero == (comparator != "Direct Expert Mapping")
 
     metadata = load(G / "evaluation_bootstrap_metadata.json")
     assert metadata["requested_replicates"] == 100_000

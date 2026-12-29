@@ -75,7 +75,13 @@ individual Kendall's tau-b coefficients and their differences,
 run the following command after generating the coverage scores:
 
 ```bash
-python src/paired_bootstrap.py --ground-truth results/generated/ns_survey_coverage_result_expert.json --cybok results/generated/ns_coverage_result.json --cscam results/reference/baselines/CSCAM.json --dycscom results/reference/baselines/DYCSCOM.json --output results/generated/paired_bootstrap_results.json
+python src/paired_bootstrap.py `
+    --ground-truth results/generated/ns_survey_coverage_result_expert.json `
+    --cybok results/generated/ns_coverage_result.json `
+    --cscam results/reference/baselines/CSCAM.json `
+    --dycscom results/reference/baselines/DYCSCOM.json `
+    --direct-expert results/generated/ns_direct_expert_coverage_result.json `
+    --output results/generated/paired_bootstrap_results.json
 ```
 
 The analysis uses:
@@ -92,6 +98,7 @@ Expected results:
 |---|---:|---|
 | CyBOK - CSCAM | 0.755 | [0.386, 1.245] |
 | CyBOK - DyCSCOM | 0.724 | [0.172, 1.273] |
+| CyBOK - Direct Expert Mapping | 0.153 | [-0.060, 0.418] |
 
 The paired bootstrap script also produces the individual 
 confidence intervals reported in the revised manuscript.
